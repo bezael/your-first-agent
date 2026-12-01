@@ -41,10 +41,20 @@ const providers: Record<string, Provider> = {
     model: process.env.OPENAI_MODEL ?? "gpt-6-luna",
     extraBody: { reasoning_effort: "none" },
   },
+  // Plan B without internet: a model running on your own laptop with Ollama (https://ollama.com).
+  // `ollama pull qwen3:4b` once while you still have a connection, then set PROVIDER=ollama.
+  ollama: {
+    name: "ollama",
+    baseURL: process.env.OLLAMA_URL ?? "http://localhost:11434/v1",
+    apiKey: "ollama", // Ollama ignores it, but the header has to be there
+    model: process.env.OLLAMA_MODEL ?? "qwen3:4b",
+  },
 };
 
 function pickProviders(): Provider[] {
   const first = process.env.PROVIDER ?? "gemini";
+  // The local model is only used when you ask for it, and it has no backup: it doesn't need the network.
+  if (first === "ollama") return [providers.ollama];
   const order = first === "openai" ? ["openai", "gemini"] : ["gemini", "openai"];
   const available = order.map((name) => providers[name]).filter((p) => p.apiKey);
   if (available.length === 0) {

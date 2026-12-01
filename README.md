@@ -36,8 +36,9 @@ Verás cómo encadena él solo `list_files`, `read_file`, `get_current_time` y `
 - `search_files` — busca un texto en todos los ficheros del workspace
 - `get_weather` — el tiempo de una ciudad con https://open-meteo.com (gratis, sin key)
 - `delete_file` — **reto:** tiene que pedir confirmación y no salir del workspace, como `write_file`
-- `random_joke` — chiste de https://official-joke-api.appspot.com/random_joke
-- `country_info` — capital y población desde https://restcountries.com
+- `random_joke` — un chiste de programación en castellano de https://v2.jokeapi.dev (`/joke/Programming?lang=es&type=single`)
+- `convert_currency` — cambio de divisas del día con https://api.frankfurter.dev (gratis, sin key)
+- `wiki_summary` — resumen de un artículo de Wikipedia (`https://es.wikipedia.org/api/rest_v1/page/summary/<título>`)
 - `pokemon` — datos de un Pokémon desde https://pokeapi.co
 
 ## Si algo falla
@@ -45,3 +46,4 @@ Verás cómo encadena él solo `list_files`, `read_file`, `get_current_time` y `
 - **`No API key found`** → no existe el `.env` o la key está vacía.
 - **`429`** → demasiadas peticiones a la vez. Espera unos segundos; si tienes `OPENAI_API_KEY`, el agente cambia solo de proveedor.
 - **`Unknown file extension ".ts"`** → tu Node es antiguo. Instala Node 24.
+- **Sin internet** → instala [Ollama](https://ollama.com), descarga un modelo con conexión (`ollama pull qwen3:4b`, unos 2,5 GB) y pon `PROVIDER=ollama` en el `.env`. Va más lento, pero funciona sin red.
