@@ -80,14 +80,40 @@ async function callProvider(provider: Provider, messages: Message[], tools?: Too
   }
 
   const data = await response.json();
+  lastUsage = {
+    promptTokens: data.usage?.prompt_tokens ?? 0,
+    completionTokens: data.usage?.completion_tokens ?? 0,
+  };
   return data.choices[0].message as Extract<Message, { role: "assistant" }>;
+}
+
+// Tokens of the last call. Every call resends the whole history, so promptTokens grows step after step.
+export type Usage = { promptTokens: number; completionTokens: number };
+let lastUsage: Usage = { promptTokens: 0, completionTokens: 0 };
+export const getLastUsage = () => lastUsage;
+
+const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+// Without a backup provider, a 429 (free tier limit) is retried a couple of times with backoff.
+async function callWithRetry(provider: Provider, messages: Message[], tools: ToolDefinition[] | undefined, attempts: number) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await callProvider(provider, messages, tools);
+    } catch (error) {
+      const status = (error as { status?: number }).status ?? 0;
+      if (status !== 429 || attempt >= attempts) throw error;
+      const seconds = 5 * attempt;
+      console.warn(`⏳ ${provider.name} is rate limited (429). Retrying in ${seconds}s…`);
+      await sleep(seconds * 1000);
+    }
+  }
 }
 
 // If Gemini is rate limited (429) or down (5xx) and there is an OpenAI key, retry with OpenAI.
 export async function chat(messages: Message[], tools?: ToolDefinition[]) {
   const [primary, backup] = pickProviders();
   try {
-    return await callProvider(primary, messages, tools);
+    return await callWithRetry(primary, messages, tools, backup ? 1 : 3);
   } catch (error) {
     const status = (error as { status?: number }).status ?? 0;
     const retryable = status === 429 || status >= 500;

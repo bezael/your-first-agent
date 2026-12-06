@@ -20,6 +20,9 @@ El agente no necesita dependencias para funcionar: solo usa `fetch`, que ya vien
 | `npm run step1` | Una herramienta es una descripción. El modelo **pide** que la ejecutes, no la ejecuta él |
 | `npm run step2` | El bucle: ejecutas, le devuelves el resultado, repites. Eso es un agente |
 | `npm run agent` | Un Claude Code en miniatura: lee y escribe ficheros en `workspace/` y te pide permiso antes de escribir. Aquí añades tu herramienta en `steps/tools.ts` |
+| `npm run fixer` | De juguete a sistema: un agente que arregla los bugs de `lab/` hasta que pasan los tests, y te enseña cuántos tokens ha gastado |
+| `npm run eval` | Mide el fixer: lo ejecuta 3 veces desde cero y te da la tasa de éxito (`npm run eval -- 5` para 5 veces) |
+| `npm run trace` | Observabilidad: la timeline de la última ejecución del fixer (qué tardó cuánto). Cada ejecución se guarda en `traces/*.jsonl`, un span por llamada al modelo y por herramienta |
 
 ## El agente del paso 3
 
@@ -28,6 +31,18 @@ Trabaja solo dentro de la carpeta `workspace/`, que trae dos ficheros de ejemplo
 > Mira qué tengo en el workspace y créame un plan.md con las tareas pendientes ordenadas por fecha límite, diciendo cuántos días quedan para cada una.
 
 Verás cómo encadena él solo `list_files`, `read_file`, `get_current_time` y `write_file`, y cómo te pregunta antes de guardar nada.
+
+## El fixer (pasos 4 y 5)
+
+En `lab/` hay un módulo que calcula la nota final de una asignatura (`grades.ts`) con varios bugs, y sus tests (`grades.test.ts`). La especificación está en los comentarios del principio.
+
+1. `npm run lab:reset` → crea `lab/` a partir de `lab-template/` (no viene en el repo).
+2. `npm run test:lab` → verás los tests en rojo.
+3. `npm run fixer` → el agente ejecuta los tests, lee el código, lo corrige (te pide permiso) y vuelve a ejecutar los tests hasta que todo pasa. Al final imprime la traza: llamadas al modelo y tokens.
+4. `npm run lab:reset` → vuelve a dejar los bugs para repetirlo.
+5. `npm run eval` → lo ejecuta varias veces, cada una en una copia limpia, y comprueba él mismo que los tests pasan y que nadie los ha tocado.
+
+Fíjate en `lib/fixer.ts`: `run_tests` solo puede ejecutar los tests (no cualquier comando), y `write_file` rechaza los ficheros de test pase lo que pase. Las reglas importantes van en el código, no en el prompt.
 
 ## Ideas para tu herramienta
 

@@ -10,6 +10,11 @@
     "step1": "node --env-file=.env steps/1-first-tool.ts",
     "step2": "node --env-file=.env steps/2-loop.ts",
     "agent": "node --env-file=.env steps/3-your-agent.ts",
+    "fixer": "node --env-file=.env steps/4-fixer.ts",
+    "eval": "node --env-file=.env steps/5-eval.ts",
+    "trace": "node steps/6-trace.ts",
+    "lab:reset": "node scripts/reset-lab.ts",
+    "test:lab": "node --test --test-reporter=spec lab/grades.test.ts",
     "typecheck": "tsc -p ."
   },
   "devDependencies": {

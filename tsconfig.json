@@ -11,5 +11,5 @@
     "erasableSyntaxOnly": true,
     "skipLibCheck": true
   },
-  "include": ["lib", "steps"]
+  "include": ["lib", "steps", "scripts", "lab-template"]
 }
