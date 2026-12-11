@@ -5,7 +5,7 @@ import { chat } from "../lib/llm.ts";
 
 const answer = await chat([
   { role: "system", content: "You are a brief assistant. Answer in one sentence." },
-  { role: "user", content: "What time is it right now?" },
+  { role: "user", content: "¿Qué hora es ahora mismo?" },
 ]);
 
 console.log(answer.content);
