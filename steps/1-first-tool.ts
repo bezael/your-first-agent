@@ -15,10 +15,12 @@ const tools: ToolDefinition[] = [
   },
 ];
 
-const answer = await chat([{ role: "user", content: "What time is it right now?" }], tools);
+const answer = await chat([{ role: "user", content: "¿Qué hora es ahora mismo?" }], tools);
 
-console.log("Model text:", answer.content);
-console.log("Requested tools:", JSON.stringify(answer.tool_calls, null, 2));
+console.log("Model text:", answer.content ?? null);
+// We print only what matters. Some providers add extra fields (Gemini adds a thought_signature).
+const requested = answer.tool_calls?.map(({ id, type, function: fn }) => ({ id, type, function: fn }));
+console.log("Requested tools:", JSON.stringify(requested, null, 2));
 
 // The text is empty and there's a tool_call instead: "please run get_current_time".
 // If nobody runs it, this is where it ends. In step 2 we close the loop.
